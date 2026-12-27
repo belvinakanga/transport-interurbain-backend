@@ -28,6 +28,8 @@ République du Congo.
 | Réservations, achats et billets | [reservations-billets.md](reservations-billets.md) |
 | Frais de service et commission | [frais-de-service.md](frais-de-service.md) |
 | Paiements, abonnements, commissions | [paiements.md](paiements.md) |
+| Paiement direct aux agences, MTN MoMo (option 3, désactivé) | [paiement-agences.md](paiement-agences.md) |
+| Supervision admin : transactions, agences, journal d'activité | [supervision.md](supervision.md) |
 | Support et conversations | [support.md](support.md) |
 | Notifications | [notifications.md](notifications.md) |
 

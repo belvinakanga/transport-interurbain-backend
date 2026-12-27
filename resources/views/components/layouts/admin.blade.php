@@ -188,6 +188,31 @@
             </a>
 
 
+            {{-- SUPERVISION --}}
+
+            @if(Route::has('admin.supervision'))
+
+                <a
+                    href="{{ route('admin.supervision') }}" title="Supervision"
+                    @class([
+                        'tk-nav-link',
+                        'is-active' => request()->routeIs('admin.supervision*'),
+                    ])
+                >
+
+                    <span class="flex w-5 justify-center text-[15px]">
+                        <i class="fa-solid fa-binoculars"></i>
+                    </span>
+
+                    <span>
+                        Supervision
+                    </span>
+
+                </a>
+
+            @endif
+
+
             {{-- AGENCES --}}
 
             <a
@@ -295,6 +320,31 @@
                 </span>
 
             </a>
+
+
+            {{-- CRÉDIT DES AGENCES — option 3, visible seulement si activée --}}
+
+            @if(Route::has('admin.credit'))
+
+                <a
+                    href="{{ route('admin.credit') }}" title="Crédit des agences"
+                    @class([
+                        'tk-nav-link',
+                        'is-active' => request()->routeIs('admin.credit*'),
+                    ])
+                >
+
+                    <span class="flex w-5 justify-center text-[15px]">
+                        <i class="fa-solid fa-coins"></i>
+                    </span>
+
+                    <span>
+                        Crédit des agences
+                    </span>
+
+                </a>
+
+            @endif
 
 
             {{-- AVIS --}}

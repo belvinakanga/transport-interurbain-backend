@@ -310,7 +310,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post(
         '/reservations/{id}/payer',
         [ReservationController::class, 'payer']
-    );
+    )->middleware(\App\Http\Middleware\ExigerPaiementAgence::class); // sans effet tant que l'option 3 est désactivée
 
     Route::post(
         '/reservations/{id}/annuler',
@@ -337,7 +337,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post(
         '/achats',
         [AchatController::class, 'store']
-    );
+    )->middleware(\App\Http\Middleware\ExigerPaiementAgence::class); // sans effet tant que l'option 3 est désactivée
 
     Route::get(
         '/achats/{id}',
@@ -428,4 +428,34 @@ if (config('services.openpay.actif')) {
 
     // Webhook public (callback OpenPay)
     Route::post('/webhooks/openpay', [OpenPayWebhookController::class, 'handle'])->name('webhooks.openpay');
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| PAIEMENT DIRECT AUX AGENCES (OPTION 3) — MTN MOMO
+|--------------------------------------------------------------------------
+|
+| /paiements-agence/configuration est toujours déclarée : les applications
+| y lisent si l'option est active. Le reste n'existe que si
+| TOKENDE_PAIEMENT_AGENCES_ACTIF=true. Voir docs/paiement-agences.md.
+|
+*/
+
+use App\Http\Controllers\Api\PaiementAgenceController;
+use App\Http\Controllers\Webhook\MtnMomoWebhookController;
+
+Route::get('/paiements-agence/configuration', [PaiementAgenceController::class, 'configuration']);
+
+if (config('tokende.paiement_agences.actif')) {
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/paiements-agence', [PaiementAgenceController::class, 'initier'])->middleware('throttle:10,1');
+        Route::get('/paiements-agence/{reference}', [PaiementAgenceController::class, 'statut'])->whereUuid('reference');
+    });
+
+    // Rappel MTN : simple signal, le statut est toujours relu chez MTN.
+    Route::match(['put', 'post'], '/webhooks/mtn-momo/{reference}', [MtnMomoWebhookController::class, 'handle'])
+        ->whereUuid('reference')
+        ->middleware('throttle:60,1')
+        ->name('webhooks.mtn-momo');
 }

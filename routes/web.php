@@ -859,4 +859,59 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
+/*
+|--------------------------------------------------------------------------
+| ADMIN — SUPERVISION
+|--------------------------------------------------------------------------
+|
+| Vue d'ensemble, transactions, activité des agences, journal d'activité.
+| Lecture seule ; rôle admin vérifié dans SupervisionController.
+| Voir docs/supervision.md.
+|
+*/
+
+Route::middleware(['auth', 'agence.active'])->prefix('admin/supervision')->name('admin.supervision')->group(function () {
+    $s = \App\Http\Controllers\SupervisionController::class;
+
+    Route::get('/', [$s, 'index']);
+    Route::get('/transactions', [$s, 'transactions'])->name('.transactions');
+    Route::get('/agences', [$s, 'agences'])->name('.agences');
+    Route::get('/agences/{agence}', [$s, 'agence'])->whereNumber('agence')->name('.agence');
+    Route::get('/journal', [$s, 'journal'])->name('.journal');
+});
+
+/*
+|--------------------------------------------------------------------------
+| PAIEMENT DIRECT AUX AGENCES (OPTION 3) — CRÉDIT TOKENDE ET COMPTE MTN
+|--------------------------------------------------------------------------
+|
+| Déclarées seulement si TOKENDE_PAIEMENT_AGENCES_ACTIF=true. Tant que le
+| drapeau est faux, ces pages n'existent pas et les menus ne les montrent
+| pas (Route::has). Voir docs/paiement-agences.md.
+|
+*/
+
+if (config('tokende.paiement_agences.actif')) {
+    Route::middleware(['auth', 'agence.active'])->group(function () {
+        $c = \App\Http\Controllers\CreditAgenceController::class;
+
+        Route::get('/agent/credit', [$c, 'agent'])->name('agent.credit');
+        Route::post('/agent/credit/recharger', [$c, 'agentRecharger'])->name('agent.credit.recharger');
+        Route::post('/agent/credit/compte', [$c, 'agentCompte'])->name('agent.credit.compte');
+        Route::post('/agent/credit/compte/tester', [$c, 'agentTesterCompte'])->name('agent.credit.compte.tester');
+        Route::post('/agent/credit/transactions/{reference}/verifier', [$c, 'agentVerifier'])->name('agent.credit.verifier');
+        Route::post('/agent/credit/transactions/{reference}/rembourse', [$c, 'agentRembourse'])->name('agent.credit.rembourse');
+
+        Route::get('/admin/credit-agences', [$c, 'adminIndex'])->name('admin.credit');
+        Route::get('/admin/credit-agences/{agence}', [$c, 'adminAgence'])->whereNumber('agence')->name('admin.credit.agence');
+        Route::post('/admin/credit-agences/{agence}/ajuster', [$c, 'adminAjuster'])->whereNumber('agence')->name('admin.credit.ajuster');
+        Route::post('/admin/credit-agences/{agence}/compte', [$c, 'adminCompte'])->whereNumber('agence')->name('admin.credit.compte');
+        Route::post('/admin/credit-agences/{agence}/compte/tester', [$c, 'adminTesterCompte'])->whereNumber('agence')->name('admin.credit.compte.tester');
+        Route::post('/admin/credit-agences/{agence}/compte/desactiver', [$c, 'adminDesactiverCompte'])->whereNumber('agence')->name('admin.credit.compte.desactiver');
+        Route::post('/admin/credit-agences/transactions/{reference}/verifier', [$c, 'adminVerifier'])->name('admin.credit.verifier');
+        Route::post('/admin/credit-agences/transactions/{reference}/rembourse', [$c, 'adminRembourse'])->name('admin.credit.rembourse');
+    });
+}
+
+
 require __DIR__ . '/auth.php';
