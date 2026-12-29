@@ -377,6 +377,31 @@
             @endif
 
 
+            {{-- CRÉDIT TOKENDE — option 3, visible seulement si activée --}}
+
+            @if(Route::has('agent.credit'))
+
+                <a
+                    href="{{ route('agent.credit') }}" title="Crédit Tokende"
+                    @class([
+                        'tk-nav-link',
+                        'is-active' => request()->routeIs('agent.credit*'),
+                    ])
+                >
+
+                    <span class="flex w-5 justify-center text-[15px]">
+                        <i class="fa-solid fa-coins"></i>
+                    </span>
+
+                    <span>
+                        Crédit Tokende
+                    </span>
+
+                </a>
+
+            @endif
+
+
         </nav>
 
     </aside>

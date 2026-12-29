@@ -21,6 +21,7 @@ class Agence extends Model
     protected $casts = [
         'actif' => 'boolean',
         'desactivee_le' => 'datetime',
+        'credit_solde' => 'float',
     ];
 
     /*
@@ -37,6 +38,18 @@ class Agence extends Model
     public function agents()
     {
         return $this->hasMany(User::class);
+    }
+
+    /** Compte marchand MTN MoMo (option 3, paiement direct aux agences). */
+    public function compteMtn()
+    {
+        return $this->hasOne(AgenceCompteMtn::class);
+    }
+
+    /** Registre du crédit Tokende (option 3). */
+    public function mouvementsCredit()
+    {
+        return $this->hasMany(AgenceCreditMouvement::class);
     }
 
     /*
